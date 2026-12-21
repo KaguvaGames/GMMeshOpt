@@ -171,6 +171,11 @@ YoYo Games has nothing like it, and we found no GameMaker extension that simplif
 
 The helmet is "Sci-Fi Helmet" by Michael Pavlovic, CC0.
 
+## Support
+
+GMMeshOpt is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 [LICENSE](LICENSE). meshoptimizer is used under its MIT licence: [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt). Its author has nothing to do with GMMeshOpt and doesn't recommend it.
