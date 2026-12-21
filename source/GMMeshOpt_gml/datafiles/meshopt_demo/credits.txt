@@ -1,0 +1,2 @@
+helmet.gmo: "Sci-Fi Helmet" by Michael Pavlovic, CC0 1.0 (public domain), converted to glTF by Norbert Nopper, from the glTF
+Sample Assets of the Khronos Group. The shape only, packed with GMMeshOpt.

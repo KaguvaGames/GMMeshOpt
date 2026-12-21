@@ -1,0 +1,255 @@
+[gml_api]
+module GMMeshOpt;
+
+// GMMeshOpt: smaller and faster 3D meshes for GameMaker, with meshoptimizer. Detail levels, triangle strips, packed vertices,
+// small files, and statistics.
+//
+// A mesh is a number (a handle). It holds different vertices once, and one or more levels: lists of triangles over those vertices.
+// Level 0 is the full mesh. Most games use the functions of the script GMMeshOpt_Tools, which have optional arguments, make
+// buffers and vertex buffers, and pick levels. The functions here are the ones behind them, and the simple ones.
+
+[global, bind = typed_gml]
+enum MeshoptError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,   // no such mesh (any more)
+    InvalidArgument = -2,
+    OutOfMemory = -3,
+    BufferTooSmall = -4,
+    InvalidData = -5,     // not a mesh, or a mesh with impossible numbers
+    DamagedData = -6,
+    NotPossible = -7,     // for example simplifying a packed mesh
+    Busy = -8             // levels are being built in the background
+}
+
+// What an attribute of a vertex is
+[global, bind = typed_gml]
+enum MeshoptAttribute : int32
+{
+    Position = 0,  // MeshoptType.Float3 or Float2
+    Normal = 1,    // Float3
+    Colour = 2,    // Bytes4
+    Texcoord = 3,  // Float2
+    Other = 4      // tangents, bones, weights...: copied as they are
+}
+
+[global, bind = typed_gml]
+enum MeshoptType : int32
+{
+    Float1 = 1,
+    Float2 = 2,
+    Float3 = 3,
+    Float4 = 4,
+    Bytes4 = 5     // vertex_type_colour and vertex_type_ubyte4
+}
+
+// meshopt_mesh_optimize. Add them together
+[global, bind = typed_gml]
+enum MeshoptOptimize : int32
+{
+    Cache = 1,     // neighbours after each other. No gain by itself in vertex_submit, but smaller files
+    Overdraw = 2,  // outer triangles first: the graphics card skips more hidden pixels
+    Fetch = 4,     // vertices in the order of their use: smaller files; vertices that no triangle uses go
+    All = 7
+}
+
+// How meshes are simplified. Add them together
+[global, bind = typed_gml]
+enum MeshoptSimplify : int32
+{
+    None = 0,
+    LockBorder = 1,  // open edges stay where they are: for terrain tiles and other parts that must fit together
+    Prune = 2,       // small loose parts go when they are too small to matter. The default
+    Regular = 4,     // triangles of even size: better for skinned models
+    Permissive = 8,  // may cross hard edges (not seams of texture coordinates): for models with flat shading
+    Sloppy = 16      // ignores connections, seams and attributes: goes further than the others, and looks rough
+}
+
+// What the triangles of a level become in a buffer
+[global, bind = typed_gml]
+enum MeshoptOutput : int32
+{
+    List = 0,       // 3 vertices for each triangle: pr_trianglelist
+    Strip = 1,      // pr_trianglestrip, in one piece: fewer vertices, the same picture
+    Lines = 2,      // each edge once: pr_linelist
+    Vertices = 3,   // the different vertices of all levels, for libraries with index buffers
+    Indices16 = 4,  // the triangles as buffer_u16 numbers of those vertices (at most 65536 of them)
+    Indices32 = 5
+}
+
+[global, bind = typed_gml]
+enum MeshoptIndex : int32
+{
+    U16 = 2,        // the bytes of an index
+    U32 = 4
+}
+
+// Raw data of meshoptimizer, as in glTF files with EXT_meshopt_compression
+[global, bind = typed_gml]
+enum MeshoptCodec : int32
+{
+    Vertices = 0,   // mode ATTRIBUTES
+    Triangles = 1,  // mode TRIANGLES
+    Indices = 2     // mode INDICES
+}
+
+[global, bind = typed_gml]
+enum MeshoptFilter : int32
+{
+    None = 0,
+    Octahedral = 1,
+    Quaternion = 2,
+    Exponential = 3
+}
+
+// meshopt_mesh_get_info
+[global]
+class `[[MeshoptInfo]]` prototype Object
+{
+    [field] property vertices : real { get; set; }         // different ones
+    [field] property stride : real { get; set; }           // bytes of a vertex
+    [field] property levels : real { get; set; }           // the full mesh counts as one
+    [field] property triangles : real { get; set; }        // of the full mesh
+    [field] property source_vertices : real { get; set; }  // that came in
+    [field] property dropped : real { get; set; }          // triangles that had two equal corners
+    [field] property busy : bool { get; set; }             // levels are being built in the background
+    [field] property packed : bool { get; set; }
+    [field, type_hint = `real[]`]
+    property bounds : gmval { get; set; }                  // [x1, y1, z1, x2, y2, z2]
+    [field, type_hint = `real[]`]
+    property unpack : gmval { get; set; }                  // for the shader of a packed mesh: [x, y, z, scale, u, v, u scale, v scale]; [] for others
+}
+
+// meshopt_mesh_get_level
+[global]
+class `[[MeshoptLevel]]` prototype Object
+{
+    [field] property triangles : real { get; set; }
+    [field] property vertices : real { get; set; }         // different ones that it uses
+    [field] property error : real { get; set; }            // how far it is from the full mesh, in units of the model
+}
+
+// meshopt_mesh_get_stats
+[global]
+class `[[MeshoptStats]]` prototype Object
+{
+    [field] property triangles : real { get; set; }
+    [field] property vertices : real { get; set; }                 // different ones that it uses
+    [field] property list_vertices : real { get; set; }            // what vertex_submit draws with pr_trianglelist
+    [field] property strip_vertices : real { get; set; }           // and with pr_trianglestrip
+    [field] property list_bytes : real { get; set; }
+    [field] property strip_bytes : real { get; set; }
+    [field] property indexed_bytes : real { get; set; }            // what it would be with an index buffer
+    [field] property transforms_per_triangle : real { get; set; }  // with an index buffer and a cache of 16 vertices: 0.5 (best) to 3
+    [field] property transforms_per_vertex : real { get; set; }    // 1 (best) and more
+    [field] property overdraw : real { get; set; }                 // how often a pixel is drawn, seen along the axes: 1 (best) and more
+    [field] property overfetch : real { get; set; }                // with an index buffer: 1 (best) and more
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMMeshOpt 1.0.0"
+[global, bind = typed_gml]
+function meshopt_get_version() : string;
+
+// Of meshoptimizer: "1.3"
+[global, bind = typed_gml]
+function meshopt_library_version() : string;
+
+// Always true, except on HTML5 for a moment when the game starts, in browsers that load the WebAssembly part late
+[global, bind = typed_gml]
+function meshopt_is_ready() : bool;
+
+// MeshoptError of the last call (Ok when it worked)
+[global, bind = typed_gml]
+function meshopt_last_error_code() : int32;
+
+// Message of the last call that failed ("" after a call that worked)
+[global, bind = typed_gml]
+function meshopt_last_error() : string;
+
+// How many meshes are open: to find those that were never destroyed
+[global, bind = typed_gml]
+function meshopt_get_mesh_count() : int32;
+
+// Destroys all meshes, and waits for work in the background. Also runs by itself when the game ends
+[global, finish_fn, bind = typed_gml]
+function meshopt_shutdown() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Meshes (meshopt_mesh_create, _create_indexed, _simplify, _build_levels, _save, _load... are in GMMeshOpt_Tools)
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function meshopt_mesh_exists(mesh : real) : bool;
+
+// Also while its levels are being built: their callback then comes with an error
+[global, bind = typed_gml]
+function meshopt_mesh_destroy(mesh : real) : int32;
+
+// A second mesh with the same content. Returns it, or a negative MeshoptError
+[global, bind = typed_gml]
+function meshopt_mesh_copy(mesh : real) : real;
+
+[global, bind = typed_gml, type_hint = `MeshoptInfo?`]
+function meshopt_mesh_get_info(mesh : real) : gmval;
+
+[global, bind = typed_gml, type_hint = `MeshoptLevel?`]
+function meshopt_mesh_get_level(mesh : real, level : real) : gmval;
+
+// Slow (it draws the mesh in memory to count pixels): for tools and tests
+[global, bind = typed_gml, type_hint = `MeshoptStats?`]
+function meshopt_mesh_get_stats(mesh : real, level : real) : gmval;
+
+[global, bind = typed_gml]
+function meshopt_mesh_level_count(mesh : real) : int32;
+
+// Forgets the levels from this one on (1 = all but the full mesh)
+[global, bind = typed_gml]
+function meshopt_mesh_remove_levels(mesh : real, from_level : real) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// For GMMeshOpt_Tools
+// ---------------------------------------------------------------------------------------------------------------------
+
+// layout: [stride, then kind, type and offset of each attribute]
+[global, bind = typed_gml]
+function __meshopt_mesh_create([type_hint = buffer] vertices : gmval, offset : real, count : real, [type_hint = `real[]`] layout : gmval, strip : bool) : real;
+[global, bind = typed_gml]
+function __meshopt_mesh_create_indexed([type_hint = buffer] vertices : gmval, offset : real, count : real, [type_hint = `real[]`] layout : gmval, [type_hint = buffer] indices : gmval, index_offset : real, index_count : real, index_type : real, strip : bool) : real;
+
+[global, bind = typed_gml]
+function __meshopt_mesh_optimize(mesh : real, what : real, overdraw_threshold : real) : int32;
+
+// weights: [normal, texture coordinate, colour]. Return the number of the new level, or how many were made
+[global, bind = typed_gml]
+function __meshopt_mesh_add_level(mesh : real, from_level : real, triangles : real, error : real, flags : real, [type_hint = `real[]`] weights : gmval) : int32;
+[global, bind = typed_gml]
+function __meshopt_mesh_build_levels(mesh : real, count : real, ratio : real, error : real, flags : real, [type_hint = `real[]`] weights : gmval) : int32;
+// callback(mesh, levels made or a negative MeshoptError, message)
+[global, bind = typed_gml]
+function __meshopt_mesh_build_levels_async(mesh : real, count : real, ratio : real, error : real, flags : real, [type_hint = `real[]`] weights : gmval, callback : func) : int32;
+
+[global, bind = typed_gml]
+function __meshopt_mesh_quantize(mesh : real, position_bits : real, normal_bits : real, texcoord_bits : real, other_bits : real) : int32;
+[global, bind = typed_gml]
+function __meshopt_mesh_pack(mesh : real) : real;
+[global, bind = typed_gml, type_hint = `real[]`]
+function __meshopt_mesh_layout(mesh : real) : gmval;
+
+// Prepare a result and return its size in bytes. __meshopt_held_read copies it and forgets it
+[global, bind = typed_gml]
+function __meshopt_hold_output(mesh : real, level : real, output : real) : real;
+[global, bind = typed_gml]
+function __meshopt_hold_file(mesh : real) : real;
+[global, bind = typed_gml]
+function __meshopt_hold_encoded([type_hint = buffer] buffer : gmval, offset : real, codec : real, count : real, size : real) : real;
+[global, bind = typed_gml]
+function __meshopt_hold_decoded([type_hint = buffer] buffer : gmval, offset : real, bytes : real, codec : real, count : real, size : real, filter : real) : real;
+[global, bind = typed_gml]
+function __meshopt_held_read([type_hint = buffer] destination : gmval, offset : real) : int32;
+
+[global, bind = typed_gml]
+function __meshopt_mesh_load([type_hint = buffer] buffer : gmval, offset : real, size : real) : real;

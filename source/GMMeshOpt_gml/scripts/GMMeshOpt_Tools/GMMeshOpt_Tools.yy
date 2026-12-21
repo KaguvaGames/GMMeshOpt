@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMMeshOpt_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMMeshOpt_Tools",
+  "parent":{"name":"GMMeshOpt","path":"folders/GMMeshOpt.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

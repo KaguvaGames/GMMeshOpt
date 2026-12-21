@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMMeshOpt_gml/extensions/GMMeshOpt/*.pdb
+source/GMMeshOpt_gml/extensions/GMMeshOpt/*.lib
+source/GMMeshOpt_gml/extensions/GMMeshOpt/*.exp
+.DS_Store
+_work/
