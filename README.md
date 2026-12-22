@@ -94,7 +94,9 @@ The helmet of the demo: 23,358 triangles, 70,074 vertices of 32 bytes, of which 
 - **Packed vertices** changed little: 11 % faster to 18 % slower as a list, about the same as a strip. In a browser that draws without a graphics card (software rendering), they were 10 times as slow.
 - **The order alone** gained nothing in a list.
 
-The PC is a laptop from 2017 (i7-7700HQ) and did nothing else of ours meanwhile. The Mac may have had other work. Compare inside one column. No phone and no dedicated graphics card was measured.
+The PC is a laptop from 2017 (i7-7700HQ) and did nothing else of ours meanwhile. The Mac may have had other work. Compare inside one column. No dedicated graphics card was measured.
+
+The real phones ran only the short version inside the self-test (100 helmets, 3 rounds), so their numbers are rough: on the iPhone 13 a strip took 7.0 instead of 8.2 ms and the field with levels 23.9 instead of 50.7 ms; on the Pixel 9 a strip took 8.0 instead of 10.4 ms and the field 21.6 instead of 39.1 ms. Strips and levels help there too, and the order alone gained nothing.
 
 `GMMESHOPT_SPEED=1` runs the same on your own device, and so does the page "Speed" of the demo.
 
@@ -114,13 +116,15 @@ The demo tests itself: every function, many vertex formats, wrong arguments, dam
 | macOS arm64 | 370 | 0 | a real Mac |
 | Linux x64 | 370 | 0 | Ubuntu in a virtual machine |
 | Android arm64 | 370 | 0 | the emulator |
+| Android arm64 | 370 | 0 | a real Pixel 9 (Android 17) |
 | iOS | 370 | 0 | the simulator |
+| iOS | 370 | 0 | a real iPhone 13 |
 | HTML5 | 370 | 0 | Edge without a window |
 
 - **The C++ alone:** 4,705 checks on Linux, with 3,000 damaged files, and 877 more with the address and undefined behaviour sanitizers.
 - **With GMglTF and GMRender3D:** a project with all three made levels of an avocado (682 to 42 triangles) and of a skinned fox, and drew the avocado and the helmet with GMRender3D. Tried on macOS only. The fox has 576 triangles with flat shading and got only one more level, 288.
 
-**Never tried:** a real phone or tablet, an Intel Mac, 32-bit and x86 Android, Firefox, Safari and Chrome, dedicated graphics cards, games compiled with YYC, and the examples for GMglTF and GMRender3D on anything but macOS.
+**Never tried:** tablets and phones other than the iPhone 13 and the Pixel 9, an Intel Mac, 32-bit and x86 Android, Firefox, Safari and Chrome, dedicated graphics cards, games compiled with YYC, and the examples for GMglTF and GMRender3D on anything but macOS.
 
 ## Install
 
