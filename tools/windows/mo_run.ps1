@@ -1,6 +1,6 @@
 # Builds the GMMeshOpt demo with Igor and runs its autotest (GMMESHOPT_AUTOTEST=1). Must run in the desktop session
 # (see mo_task.ps1). Usage: mo_run.ps1 -Root <repo folder> -Work <scratch folder> [-Speed]
-param([string]$Root = (Resolve-Path "$PSScriptRoot\..\..").Path, [string]$Work = 'C:\lxt\gmmeshopt\work', [switch]$Speed)
+param([string]$Root = (Resolve-Path "$PSScriptRoot\..\..").Path, [string]$Work = "$(if ($env:GM_WIN_WORK) { $env:GM_WIN_WORK } else { 'C:\gmwork' })\gmmeshopt\work", [switch]$Speed)
 $ErrorActionPreference = 'Continue'
 $proj = "$Root\source\GMMeshOpt_gml\GMMeshOpt.yyp"
 $out = "$Work\out"

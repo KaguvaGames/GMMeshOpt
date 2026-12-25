@@ -8,6 +8,8 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${1:-$LOCALAPPDATA/Temp/gmx_gmmeshopt_web}"
 WIN_WORK="$(cygpath -w "$WORK")"
+PC_WORK="${GM_WIN_WORK:-C:\\gmwork}"; PC_WORK_FWD="${PC_WORK//\\//}"   # work folder on the ON machine (C:\gmwork unless GM_WIN_WORK is set)
+# build_html5.ps1 and serve.py come from a GameNetworkingSockets checkout beside this repo ($ROOT/../GameNetworkingSockets).
 mkdir -p "$WORK"
 if [ -z "${NOBUILD:-}" ]; then
 echo "== build"
@@ -25,10 +27,10 @@ RUN="$WORK/run_$(date +%H%M%S)"; mkdir -p "$RUN"
 echo "== run (port $PORT, output $RUN)"
 if [ -n "${ON:-}" ]; then
     export EDGE_PORT=$((PORT + 20000))
-    F="C:\\lxt\\gmmeshopt\\edge_$PORT"
+    F="$PC_WORK\\gmmeshopt\\edge_$PORT"
     if [ -n "${GPU:-}" ]; then
-        scp -q "$ROOT/tools/web/edge_task.ps1" "$ON:C:/lxt/gmmeshopt/" 2>/dev/null
-        REMOTE="powershell -NoProfile -ExecutionPolicy Bypass -File C:\\lxt\\gmmeshopt\\edge_task.ps1 -Port $EDGE_PORT -Folder $F"
+        scp -q "$ROOT/tools/web/edge_task.ps1" "$ON:$PC_WORK_FWD/gmmeshopt/" 2>/dev/null
+        REMOTE="powershell -NoProfile -ExecutionPolicy Bypass -File $PC_WORK\\gmmeshopt\\edge_task.ps1 -Port $EDGE_PORT -Folder $F"
     else
         REMOTE="\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" --headless=new --remote-debugging-port=$EDGE_PORT --user-data-dir=$F --no-first-run --use-angle=swiftshader --enable-unsafe-swiftshader --mute-audio --window-size=1280,720 about:blank & ping -n 1000 127.0.0.1 >nul"
     fi
