@@ -29,6 +29,20 @@ model.submit(texture, level);
 
 [The guide](docs/GUIDE.md) explains every function. [Notes for developers](docs/HANDOFF.md) say how it is built and tested.
 
+## When to use it
+
+**A good choice for:**
+
+- 3D worlds with many detailed models far away: simpler versions made our test field 2.3 to 2.8 times as fast on computers.
+- Less memory for the same picture: triangle strips need about half, with the same shader.
+- Small model files: the helmet in our demo went from 2.24 MB to 0.38 MB.
+
+**Better with something else:**
+
+- Games with a few low-poly models: they draw fast already, so plain vertex buffers with vertex_freeze are enough.
+- Games slowed by too many vertex_submit calls or a heavy shader: this gains nothing there, so join models or simplify the shader.
+- One or two models that need a simpler version: the Decimate modifier in Blender does it by hand, with no extension.
+
 ## What each step really gains in GameMaker
 
 meshoptimizer is made for engines with index buffers. `vertex_submit` has none, so some of its famous steps do nothing here. We measured them.
