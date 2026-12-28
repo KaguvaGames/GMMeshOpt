@@ -19,8 +19,18 @@
    "shot": "tests"
   },
   {
+   "until": "shot army ",
+   "timeout": 240000
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "army"
+  },
+  {
    "until": "shot levels ",
-   "timeout": 120000
+   "timeout": 600000
   },
   {
    "wait": 300

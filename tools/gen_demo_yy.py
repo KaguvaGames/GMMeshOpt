@@ -10,10 +10,10 @@ from demo_templates import *
 EV = {"Create_0": (0, 0), "Step_0": (0, 3), "Draw_0": (0, 8), "Draw_64": (64, 8), "Draw_75": (75, 8), "CleanUp_0": (0, 12)}
 d = os.path.join(G, 'objects', 'obj_mo_app')
 write(os.path.join(d, 'obj_mo_app.yy'), object_yy('obj_mo_app', [EV[f[:-4]] for f in sorted(os.listdir(d)) if f.endswith('.gml')], None))
-SCRIPTS = ["scr_mo_demo", "scr_mo_pages", "scr_mo_tests"]
+SCRIPTS = ["scr_mo_army", "scr_mo_demo", "scr_mo_pages", "scr_mo_tests"]
 for s in SCRIPTS:
     write(os.path.join(G, 'scripts', s, s + '.yy'), script_yy(s))
-SHADERS = ["sh_mo_lit", "sh_mo_packed"]
+SHADERS = ["sh_mo_army", "sh_mo_lit", "sh_mo_packed", "sh_mo_plain"]
 for s in SHADERS:
     write(os.path.join(G, 'shaders', s, s + '.yy'), shader_yy(s))
 write(os.path.join(G, 'rooms', 'rm_mo_demo', 'rm_mo_demo.yy'), room_yy('rm_mo_demo', ['obj_mo_app']))

@@ -12,16 +12,16 @@ if (page != undefined)
 demo_text(DEMO_W / 2, 26, "GMMeshOpt", c_white, 64, fa_center);
 demo_text(DEMO_W / 2, 124, "Detail levels, strips, packed vertices and small files for 3D models in GameMaker", DEMO_SOFT, 26, fa_center);
 var _cards = [
+    ["army", "Army", "1,600 helmets at sunset, 23,358\ntriangles each, and a mirror"],
     ["levels", "Detail levels", "One helmet, side by side,\nfrom 23,358 triangles down"],
     ["field", "By distance", "576 helmets, each with the level\nthat its distance allows"],
     ["size", "Size", "What strips, packed vertices\nand compressed files save"],
     ["speed", "Speed", "Measured on this computer:\nwhat helps, and what does not"],
     ["tests", "Self-test", "Every function, wrong input\nand damaged files"]];
 var _go = "";
-for (var _i = 0; _i < 5; _i++)
+for (var _i = 0; _i < 6; _i++)
 {
     var _x = 70 + (_i mod 2) * 580, _y = 186 + (_i div 2) * 156;
-    if (_i == 4) _x = 360;
     var _over = demo_mouse_in(_x, _y, 560, 142);
     demo_round(_x, _y, 560, 142, _over ? #2c3a55 : DEMO_PANEL, 24);
     demo_round(_x, _y + 22, 8, 98, demo_level_color(_i + 1), 6);

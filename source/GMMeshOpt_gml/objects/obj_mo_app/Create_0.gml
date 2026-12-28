@@ -17,7 +17,7 @@ for (var _i = 0; _i <= parameter_count(); _i++)
     if (string_pos("speed", parameter_string(_i)) > 0) speed = true;
 }
 if (speed) autotest = true;
-order = speed ? ["speed"] : ["tests", "levels", "field", "size", "menu", "speed"];
+order = speed ? ["speed"] : ["tests", "army", "levels", "field", "size", "menu", "speed"];
 turn = -1;
 frames = 0;
 shot = "";
@@ -28,6 +28,7 @@ open_page = function(_name)
     page = undefined;
     switch (_name)
     {
+        case "army": page = new DemoArmyPage(autotest); break;
         case "levels": page = new DemoLevelsPage(autotest); break;
         case "field": page = new DemoFieldPage(autotest); break;
         case "size": page = new DemoSizePage(); break;
@@ -35,6 +36,8 @@ open_page = function(_name)
         case "tests": page = new DemoTestsPage(); break;
     }
 };
+
+if (_desktop && environment_get_variable("GMMESHOPT_SHOW") != "") open_page("army"); // the film of that page
 
 if (autotest) exception_unhandled_handler(function(_e)
 {
