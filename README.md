@@ -195,7 +195,7 @@ The helmet is "Sci-Fi Helmet" by Michael Pavlovic, CC0.
 
 ## Support
 
-GMMeshOpt is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMMeshOpt is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
